@@ -1,0 +1,7 @@
+{
+  "bundle": "t004_single_var_locf",
+  "source_file": "single_var_locf.sas",
+  "source_blob_sha": "ac0104d2b52293a660dca586910077883e09d4ee",
+  "source_commit": "dcfa0b8f3d411a7f11d36edcd5ea2ecc55b6d46b",
+  "notes": "Single-variable LOCF; script unmodified, autoexec supplies a small missing_obs sample dataset."
+}

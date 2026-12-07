@@ -1,0 +1,44 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          data change;
+4          	input subject week test $ value;
+5          	datalines;
+14         	;
+15         run;
+NOTE: DATA WORK.CHANGE
+
+NOTE: Processing inline DATALINES (8 lines)
+
+NOTE: The data set WORK.CHANGE has 8 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+16
+17         proc sort data=change;
+18         	by subject test week;
+19         run;
+NOTE: PROC SORT data=WORK.CHANGE
+
+NOTE: There were 8 observations read from the data set WORK.CHANGE.
+NOTE: The data set WORK.CHANGE has 8 observations and 4 variables.
+NOTE: PROC SORT statement used.
+20
+21         data cfb;
+22         	set change;
+23         	by subject test week;
+24         	retain baseline;
+25         	if first.test then baseline=.;
+26         	if week=0 then baseline=value;
+27         	else if week > 0 then do;
+28         		pct_chg=((value-baseline)/baseline)*100;
+29         	end;
+30         run;
+NOTE: DATA WORK.CFB
+
+
+NOTE: There were 8 observations read from the data set WORK.CHANGE.
+NOTE: The data set WORK.CFB has 8 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds

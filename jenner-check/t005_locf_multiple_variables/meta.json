@@ -1,0 +1,7 @@
+{
+  "bundle": "t005_locf_multiple_variables",
+  "source_file": "locf_multiple_variables.sas",
+  "source_blob_sha": "e38099a094f53d958dbd32294da4e5a8c9d8acaf",
+  "source_commit": "dcfa0b8f3d411a7f11d36edcd5ea2ecc55b6d46b",
+  "notes": "Multi-variable LOCF with arrays and macro variables; script unmodified, autoexec supplies a small missing_obs sample dataset."
+}
