@@ -1,0 +1,102 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          data lab;
+4          	length labtest $10;
+5          	retain subjid sampledat value labtest;
+6          	input subjid sampledat value labtest $;
+7          	datalines;
+18         ;
+19         run;
+NOTE: DATA WORK.LAB
+
+NOTE: Processing inline DATALINES (10 lines)
+
+NOTE: The data set WORK.LAB has 10 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+20
+21         proc sort data=lab;
+22         	by subjid sampledat;
+23         run;
+NOTE: PROC SORT data=WORK.LAB
+
+NOTE: There were 10 observations read from the data set WORK.LAB.
+NOTE: The data set WORK.LAB has 10 observations and 4 variables.
+NOTE: PROC SORT statement used.
+24         /* long to wide  */
+25         data lab_wide;
+26         	set lab;
+27         	by subjid sampledat;
+28         	retain calcium glucose hemoglobin potassium rbc wbc;
+29         	keep subjid sampledat calcium glucose hemoglobin potassium rbc wbc;
+30         	array wide{*} calcium glucose hemoglobin potassium rbc wbc;
+31         		if first.sampledat then count=1;
+32         		else count+1;
+33         		do i=1 to dim(wide);
+34         			if first.sampledat then do;
+35         			wide{i}=.;
+36         		end;
+37         		end;
+38         		wide{count}=value;
+39         	if last.sampledat;
+40         	format sampledat date9.;
+41         run;
+NOTE: DATA WORK.LAB_WIDE
+
+
+NOTE: There were 10 observations read from the data set WORK.LAB.
+NOTE: The data set WORK.LAB_WIDE has 2 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+42
+43         /* last observation carried forward */
+44         %let origvar=%str(rbc wbc);
+45         %let locfvar=%str(rbc_ wbc_);
+46
+47         data wide_locf;
+48         	set lab_wide;
+49         	by subjid;
+50         	retain &locfvar;
+51         	 array orig{*} &origvar;
+52         	 array locf{*} &locfvar;
+53         	 	if first.subjid then do;
+54         	 		do i= 1 to dim(orig);
+55         	 		if orig{i}=. then locf{i}=.;
+56         	 		if orig{i} ~=. then locf{i}=orig{i};
+57         	 	end;
+58         	 	end;
+59         	drop i &origvar;
+60         run;
+NOTE: DATA WORK.WIDE_LOCF
+
+
+NOTE: There were 2 observations read from the data set WORK.LAB_WIDE.
+NOTE: The data set WORK.WIDE_LOCF has 2 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+61
+62         /* wide to long with last observation carried forward*/
+63         data lab_skinny;
+64         	set wide_locf;
+65         	retain value labtest;
+66         	keep subjid sampledat value labtest;
+67         	array t{*} calcium glucose hemoglobin potassium rbc_ wbc_;
+68         		do i= 1 to dim(t);
+69         			value=t{i};
+70         			labtest=vname(t{i});
+71         			output;
+72         		end;
+73         run;
+NOTE: DATA WORK.LAB_SKINNY
+
+
+NOTE: There were 2 observations read from the data set WORK.WIDE_LOCF.
+NOTE: The data set WORK.LAB_SKINNY has 12 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+74
